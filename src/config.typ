@@ -6,13 +6,15 @@
   margin: 1in, // AFH 33-337 §4: "Use 1-inch margins on the left, right and bottom"
 )
 
-#let DEFAULT_LETTERHEAD_FONTS = ("Copperplate CC", "NimbusRomNo9L")
-// AFH 33-337 §5: "Use 12 point Times New Roman font for text". NimbusRomNo9L is
+#let DEFAULT_LETTERHEAD_FONTS = ("Copperplate CC", "TeX Gyre Termes")
+// AFH 33-337 §5: "Use 12 point Times New Roman font for text". TeX Gyre Termes is
 // a metric-compatible clone of it; Liberation Mono, which sets raw text, is one
 // of Courier New and carries its regular weight alone.
-#let DEFAULT_BODY_FONTS = ("NimbusRomNo9L",)
+#let DEFAULT_BODY_FONTS = ("TeX Gyre Termes",)
 #let DEFAULT_MONO_FONTS = ("Liberation Mono",)
 #let LETTERHEAD_COLOR = rgb("#355e93")  // Faded USAF blue
+// Word's hyperlink blue, the color a memo drafted from the AF template shows.
+#let LINK_COLOR = rgb("#0563c1")
 
 // AFH 33-337 "The Text of the Official Memorandum" §2: "Number and letter each
 // paragraph and subparagraph". The spec gives four levels; deeper nesting falls

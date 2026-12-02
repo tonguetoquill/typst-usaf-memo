@@ -2,6 +2,7 @@
 !*/
 !/.gitignore
 !/LICENSE
+!/LICENSE-MIT-0
 !/typst.toml
 !/src/**
 !/fonts/**

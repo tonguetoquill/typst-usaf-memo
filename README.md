@@ -1,8 +1,8 @@
 # tonguetoquill: USAF Memo Template for Typst
 
 
-[![github-repository](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/nibsbin/tonguetoquill-usaf-memo)
-[![typst-universe](https://img.shields.io/badge/Typst-Universe-aqua)](https://github.com/nibsbin/tonguetoquill-usaf-memo)
+[![github-repository](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/tonguetoquill/typst-usaf-memo)
+[![typst-universe](https://img.shields.io/badge/Typst-Universe-aqua)](https://typst.app/universe/package/tonguetoquill-usaf-memo)
 [![nibs](https://img.shields.io/badge/author-Nibs-white?logo=github)](https://github.com/nibsbin)
 
 > Less formatting. More lethality.
@@ -36,16 +36,18 @@ Maintained by [TTQ](https://www.tonguetoquill.com).
 
 2. Download the project fonts and upload them to your project folder. Recommended fonts from the `fonts/` directory are:
 
-- `NimbusRomNo9L-Reg.otf`, `NimbusRomNo9L-RegIta.otf`, `NimbusRomNo9L-Med.otf`, `NimbusRomNo9L-MedIta.otf` — letterhead and body text (open-source Times New Roman–compatible serif)
-- `SpectralSC-Regular.ttf`, `SpectralSC-Italic.ttf` — optional small-caps face for footer taglines
+- `texgyretermes-regular.otf`, `texgyretermes-italic.otf`, `texgyretermes-bold.otf`, `texgyretermes-bolditalic.otf` — letterhead and body text (open-source Times New Roman–compatible serif)
+- `CopperplateCC-Bold.otf` — letterhead title
+- `SpectralSC-Regular.ttf`, `SpectralSC-Italic.ttf`, `SpectralSC-Bold.ttf` — optional small-caps face for footer taglines
 
-You can either clone the repository to pull all fonts or download just the files you need. All font files are available from the `fonts/` directory in the repo: https://github.com/nibsbin/tonguetoquill-usaf-memo/tree/main/fonts
+You can either clone the repository to pull all fonts or download just the files you need. All font files are available from the `fonts/` directory in the repo: https://github.com/tonguetoquill/typst-usaf-memo/tree/main/fonts
 
-  - **Note:** *Times New Roman* is a proprietary Microsoft font that I can't distribute legally. After you add the *NimbusRomNo9L* files (see above), the templates use them to approximate Times.
+  - **Note:** *Times New Roman* is a proprietary Microsoft font that I can't distribute legally. After you add the *TeX Gyre Termes* files (see above), the templates use them to approximate Times.
 
 3. Start with one of the template files:
    - `template/usaf-template.typ` for a standard Air Force memo
    - `template/ussf-template.typ` for Space Force
+   - `template/daf-template.typ` for a Department of the Air Force memo
    - `template/starkindustries.typ` for a custom organization example
 
 ### Local Installation
@@ -54,21 +56,22 @@ You can either clone the repository to pull all fonts or download just the files
 
 2. Initialize template from Typst Universe:
 ```bash
-typst init @preview/tonguetoquill-usaf-memo:5.0.0 my-memo
+typst init @preview/tonguetoquill-usaf-memo:5.2.0 my-memo
 cd my-memo
 ```
 
 3. Download the required fonts:
 ```bash
 # Download the fonts used by the templates (example). Copy these into your project root or `fonts/` directory.
-curl -L -o CopperplateCC-Bold.otf https://github.com/nibsbin/tonguetoquill-usaf-memo/raw/main/fonts/CopperplateCC/CopperplateCC-Bold.otf
-curl -L -o SpectralSC-Regular.ttf https://github.com/nibsbin/tonguetoquill-usaf-memo/raw/main/fonts/SpectralSC/SpectralSC-Regular.ttf
-curl -L -o SpectralSC-Italic.ttf https://github.com/nibsbin/tonguetoquill-usaf-memo/raw/main/fonts/SpectralSC/SpectralSC-Italic.ttf
-curl -L -o LiberationMono-Regular.ttf https://github.com/nibsbin/tonguetoquill-usaf-memo/raw/main/fonts/LiberationMono/LiberationMono-Regular.ttf
-curl -L -o NimbusRomNo9L-Reg.otf https://github.com/nibsbin/tonguetoquill-usaf-memo/raw/main/fonts/NimbusRomanNo9L/NimbusRomNo9L-Reg.otf
-curl -L -o NimbusRomNo9L-RegIta.otf https://github.com/nibsbin/tonguetoquill-usaf-memo/raw/main/fonts/NimbusRomanNo9L/NimbusRomNo9L-RegIta.otf
-curl -L -o NimbusRomNo9L-Med.otf https://github.com/nibsbin/tonguetoquill-usaf-memo/raw/main/fonts/NimbusRomanNo9L/NimbusRomNo9L-Med.otf
-curl -L -o NimbusRomNo9L-MedIta.otf https://github.com/nibsbin/tonguetoquill-usaf-memo/raw/main/fonts/NimbusRomanNo9L/NimbusRomNo9L-MedIta.otf
+curl -L -o CopperplateCC-Bold.otf https://github.com/tonguetoquill/typst-usaf-memo/raw/main/fonts/CopperplateCC/CopperplateCC-Bold.otf
+curl -L -o SpectralSC-Regular.ttf https://github.com/tonguetoquill/typst-usaf-memo/raw/main/fonts/SpectralSC/SpectralSC-Regular.ttf
+curl -L -o SpectralSC-Italic.ttf https://github.com/tonguetoquill/typst-usaf-memo/raw/main/fonts/SpectralSC/SpectralSC-Italic.ttf
+curl -L -o SpectralSC-Bold.ttf https://github.com/tonguetoquill/typst-usaf-memo/raw/main/fonts/SpectralSC/SpectralSC-Bold.ttf
+curl -L -o LiberationMono-Regular.ttf https://github.com/tonguetoquill/typst-usaf-memo/raw/main/fonts/LiberationMono/LiberationMono-Regular.ttf
+curl -L -o texgyretermes-regular.otf https://github.com/tonguetoquill/typst-usaf-memo/raw/main/fonts/TeXGyreTermes/texgyretermes-regular.otf
+curl -L -o texgyretermes-italic.otf https://github.com/tonguetoquill/typst-usaf-memo/raw/main/fonts/TeXGyreTermes/texgyretermes-italic.otf
+curl -L -o texgyretermes-bold.otf https://github.com/tonguetoquill/typst-usaf-memo/raw/main/fonts/TeXGyreTermes/texgyretermes-bold.otf
+curl -L -o texgyretermes-bolditalic.otf https://github.com/tonguetoquill/typst-usaf-memo/raw/main/fonts/TeXGyreTermes/texgyretermes-bolditalic.otf
 ```
 
 4. Compile a template file (include `--font-path` if fonts are in a `fonts/` subfolder):
@@ -79,11 +82,11 @@ typst compile --font-path fonts --font-path . template/usaf-template.typ my-memo
 
 ### Local Development
 
-Clone [the repo](https://github.com/nibsbin/tonguetoquill-usaf-memo) and follow [these instructions](https://github.com/typst/packages/tree/main?tab=readme-ov-file#local-packages) to install the package locally for development.
+Clone [the repo](https://github.com/tonguetoquill/typst-usaf-memo) and follow [these instructions](https://github.com/typst/packages/tree/main?tab=readme-ov-file#local-packages) to install the package locally for development.
 
 ```bash
-git clone https://github.com/nibsbin/tonguetoquill-usaf-memo.git
-cd tonguetoquill-usaf-memo
+git clone https://github.com/tonguetoquill/typst-usaf-memo.git
+cd typst-usaf-memo
 ./build.sh  # Compile all template examples
 ```
 
@@ -92,7 +95,7 @@ cd tonguetoquill-usaf-memo
 Import the core functions for creating memorandums:
 
 ```typst
-#import "@preview/tonguetoquill-usaf-memo:5.0.0": frontmatter, mainmatter, backmatter, indorsement
+#import "@preview/tonguetoquill-usaf-memo:5.2.0": frontmatter, mainmatter, backmatter, indorsement
 ```
 
 **Minimal Example:**
@@ -124,6 +127,7 @@ See the [API Reference](#api-reference) section below for complete parameter doc
 For comprehensive examples with all parameters, see:
 - **Standard Air Force memo**: `template/usaf-template.typ` - Shows proper formatting with references, attachments, cc, distribution, and indorsements
 - **Space Force memo**: `template/ussf-template.typ` - Space Force memorandum variant with proper formatting
+- **Department of the Air Force memo**: `template/daf-template.typ` - DAF memorandum style (`memo-style: "daf"`)
 - **Custom organization memo**: `template/starkindustries.typ` - Demonstrates custom letterhead and extensive use of all optional parameters
 
 ## Additional usage details
@@ -251,8 +255,8 @@ Configures the memorandum header and establishes document-wide settings. Applied
   references: ("AFI 123-45", "AFMAN 67-89"),                // Optional references
 
   // Styling options
-  letterhead-font: ("Copperplate CC", "NimbusRomNo9L"),     // Letterhead fonts
-  body-font: ("NimbusRomNo9L",),                            // Body fonts
+  letterhead-font: ("Copperplate CC", "TeX Gyre Termes"),   // Letterhead fonts
+  body-font: ("TeX Gyre Termes",),                          // Body fonts
   font-size: 12pt,                                          // Font size (default 12pt; 10pt minimum per AFH 33-337 §5)
   memo-for-cols: 3,                                         // Recipient columns
 
@@ -269,8 +273,11 @@ Configures the memorandum header and establishes document-wide settings. Applied
   cui-poc: none,                                            // Point of contact
 
   memo-style: "usaf",                                       // "usaf" (default) or "daf"
+  hints: none,                                              // Quillmark's `qm.hints`, for a Word export; leave unset
 )
 ```
+
+Markdown and Typst links in the memorandum print underlined in Word's hyperlink blue and stay clickable in the PDF.
 
 **References placement.** A single reference is rendered inline in parentheses after the SUBJECT text; two or more are rendered as a lettered `References:` block per AFH 33-337. Blank entries are dropped before that decision, so a stub left for the user to fill in neither renders on its own nor passes as the lone reference.
 
@@ -323,6 +330,7 @@ Renders the closing section including signature block and optional attachments/c
   authority-line: none,                                    // e.g. "FOR THE COMMANDER"; rendered in uppercase above the signature block
   signature-blank-lines: 4,                                // Blank lines above signature
   signing-field: none,                                     // Optional content overlaid in the space above the signature block
+  signers: none,                                           // Two to four signers; replaces the three parameters above
   attachments: ("Attachment 1", "Attachment 2"),            // Optional attachments (a single attachment is not numbered)
   cc: ("[OFFICE/SYMBOL]",),                                // Courtesy copies
   distribution: ("[OFFICE]",),                             // Distribution list
@@ -332,9 +340,20 @@ Renders the closing section including signature block and optional attachments/c
 
 **The `authority-line` parameter.** AFH 33-337 places the authority line on the second line below the text, at the signature block's own anchor, with the signature then five lines below the line rather than below the body. Leave it unset — the usual case — when the commander signs, when the memorandum gives the opinion of a unit or office, or when it goes outside the DoD.
 
+**The `signers` parameter.** A memorandum signed by more than one official passes `signers` instead of `signature-block`, `authority-line` and `signing-field`: an array of dictionaries, most junior first, each with `lines`, an optional `closing-line` (that signer's authority line) and an optional `signing-field`. The blocks print in pairs, and with three or four signers the first row moves to the next page with the second when the second does not fit, so the most senior signer never starts a page alone. A single entry prints exactly as `signature-block` does.
+
+```typst
+#backmatter(
+  signers: (
+    (lines: ("JOHN A. DOE, Capt, USAF", "Flight Commander")),
+    (lines: ("JANE B. ROE, Lt Col, USAF", "Commander"), closing-line: "for the commander"),
+  ),
+)
+```
+
 **Responsibilities:**
 - Renders the authority line when one is set
-- Renders signature block with orphan prevention, shifting it left when a long name would otherwise overrun the right margin
+- Renders signature block with orphan prevention, moving the body's last two lines (or a table's last row) to the next page with it rather than leaving it alone on a page, shifting it left when a long name would otherwise overrun the right margin
 - Renders attachments section with smart page breaks
 - Renders cc section
 - Renders distribution list
@@ -403,6 +422,7 @@ Contributions are welcome! Please explore `src/` for core functions and `templat
 ├── template/                # Example templates
 │   ├── usaf-template.typ    # Standard Air Force memo
 │   ├── ussf-template.typ    # Space Force variant
+│   ├── daf-template.typ     # Department of the Air Force variant
 │   ├── starkindustries.typ  # Custom organization example
 │   └── assets/              # Images (seals, etc.); font files live in `fonts/`)
 ├── prose/                   # Design documentation
@@ -416,13 +436,13 @@ Contributions are welcome! Please explore `src/` for core functions and `templat
 
 ## License
 
-This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
+The package source (`src/` and everything outside `template/`) is licensed under the Apache License 2.0; see [LICENSE](LICENSE). The starter files in `template/`, which `typst init` copies into your project, are licensed under [MIT No Attribution](LICENSE-MIT-0) (MIT-0), so a memorandum you write from them carries no license obligations.
 
 External assets used in this project:
 
 - `dow_seal.png` is [public domain](https://www.e-publishing.af.mil/Portals/1/Documents/Official%20Memorandum%20Template_10Nov2020.dotx?ver=M7cny_cp1_QDajkyg0xWBw%3D%3D)
 - `starkindustries_seal.png` is [public domain](https://commons.wikimedia.org/wiki/File:Stark_Industries.png).
-- `NimbusRomNo9L` is under the [GNU GPL, version 2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html); a copy is also in `fonts/NimbusRomanNo9L/GNU General Public License.txt`. Fonts are from the URW++ foundry.
+- `TeX Gyre Termes` is under the [GUST Font License](https://www.gust.org.pl/projects/e-foundry/licenses); see `fonts/TeXGyreTermes/GUST-FONT-LICENSE.txt`. Fonts are from the [GUST e-foundry](https://www.gust.org.pl/projects/e-foundry/tex-gyre/termes).
 - `Copperplate CC` is under the [SIL Open Font License 1.1](https://openfontlicense.org); see `fonts/CopperplateCC/LICENSE.md`.
-- `Spectral SC` is under the [SIL Open Font License 1.1](https://openfontlicense.org); see `fonts/SpectralSC/OFL.txt`. The bundled regular and italic faces are from [the Spectral project](https://github.com/productiontype/Spectral) with their hinting removed.
+- `Spectral SC` is under the [SIL Open Font License 1.1](https://openfontlicense.org); see `fonts/SpectralSC/OFL.txt`. The bundled regular, italic and bold faces are from [the Spectral project](https://github.com/productiontype/Spectral) with their hinting removed.
 - `Liberation Mono` is under the [SIL Open Font License 1.1](https://openfontlicense.org); see `fonts/LiberationMono/LICENSE`.

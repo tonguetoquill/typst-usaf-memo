@@ -4,6 +4,30 @@ All notable changes to `tonguetoquill-usaf-memo` are documented here.
 
 ---
 
+## [5.2.0] — 2026-12-02
+
+Synchronises the package with the `usaf_memo@0.4.0` quill in
+[`tonguetoquill/airmark-quiver`](https://github.com/tonguetoquill/airmark-quiver).
+`src/` is a verbatim copy of the quill's vendored package. 5.1.0 was the quill's
+own intermediate version and was never released here.
+
+### Added
+
+- **`signers` on `backmatter`, for up to four signers.** Each signer is a dictionary of `lines`, an optional `closing-line` (that signer's authority line) and an optional `signing-field`, listed most junior first. Two or more print in pairs, the junior at the left margin and the senior at 4.5 inches, with a second pair on a new row. With three or four, the first row moves to the next page with the second when the second does not fit, so the most senior signer never starts a page alone. One entry prints exactly as `signature-block` does, and `signers` stands in for `signature-block`, `authority-line` and `signing-field` when given.
+- **Links print as links.** A link in the memorandum prints underlined in Word's hyperlink blue and stays clickable in the PDF.
+- **`hints` on `frontmatter`.** Takes Quillmark's `qm.hints` so a Word export can read the body's paragraph numbering and the letterhead font. Left at `none`, the default, it changes nothing.
+
+### Changed
+
+- **A signature block never starts a page alone.** When the body's last paragraph, table or block quote ends at the foot of a page, its last two lines, or a table's last row, move to the next page with the signature block, as AFH 33-337 requires. This holds for the memo's own signature block and for each indorsement's.
+- **The running page number is tagged as a page number** with `pdf.artifact(kind: "page-number", ..)`. Pages print as before.
+- **Page 1's footer tag line clears the CUI designation block.** With both present, the tag line stands above the block in the same bottom float instead of printing over it.
+- **The default serif is TeX Gyre Termes**, replacing NimbusRomNo9L for the letterhead and body. Both are metric-compatible with Times New Roman. `fonts/TeXGyreTermes/` replaces `fonts/NimbusRomanNo9L/`, and `fonts/SpectralSC/` gains the bold face, so `*bold*` in a footer tag line prints bold.
+- **Licensing:** the starter files in `template/` are now MIT-0 (`LICENSE-MIT-0`), so a memorandum written from them carries no license obligations. Everything else stays Apache-2.0, and the manifest reads `Apache-2.0 AND MIT-0`.
+- **`repository` points to `tonguetoquill/typst-usaf-memo`**, and so do the README's and templates' font links.
+
+---
+
 ## [5.0.0] — 2026-09-01
 
 Synchronises the package with the `usaf_memo@0.3.0` quill in

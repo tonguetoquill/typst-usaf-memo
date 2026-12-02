@@ -9,6 +9,10 @@
   authority-line: none,
   signature-blank-lines: 4,
   signing-field: none,
+  // Two or more signers, each (lines, closing-line, signing-field), junior
+  // first. Given, it stands in for the three parameters above; one signer
+  // prints exactly as `signature-block` does.
+  signers: none,
   attachments: none,
   cc: none,
   distribution: none,
@@ -22,15 +26,32 @@
       or (cc != none and cc.len() > 0)
       or (distribution != none and distribution.len() > 0)
   )
-  render-signature-block(
-    signature-block,
-    reserved-lines: if has-backmatter { 3 } else { 0 },
-    // Cased by the element, not by the slot: the letter's complimentary close
-    // fills the same slot and must not be uppercased.
-    closing-line: format-authority-line(authority-line),
-    signature-blank-lines: signature-blank-lines,
-    signing-field: signing-field,
-  )
+  let reserved-lines = if has-backmatter { 3 } else { 0 }
+  let signers = if signers == none { none } else { ensure-array(signers) }
+  if signers != none and signers.len() == 1 {
+    let only = signers.first()
+    signature-block = only.at("lines", default: ())
+    authority-line = only.at("closing-line", default: none)
+    signing-field = only.at("signing-field", default: none)
+    signers = none
+  }
+  if signers != none and signers.len() > 1 {
+    render-signer-rows(
+      signers.map(signer => signer + (closing-line: format-authority-line(signer.at("closing-line", default: none)))),
+      signature-blank-lines: signature-blank-lines,
+      reserved-lines: reserved-lines,
+    )
+  } else {
+    render-signature-block(
+      signature-block,
+      reserved-lines: reserved-lines,
+      // Cased by the element, not by the slot: the letter's complimentary close
+      // fills the same slot and must not be uppercased.
+      closing-line: format-authority-line(authority-line),
+      signature-blank-lines: signature-blank-lines,
+      signing-field: signing-field,
+    )
+  }
   render-backmatter-sections(
     attachments: attachments,
     cc: cc,
