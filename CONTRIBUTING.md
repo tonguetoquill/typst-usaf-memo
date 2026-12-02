@@ -6,8 +6,8 @@ Thank you for your interest in contributing! This project is a [Typst](https://t
 
 1. **Clone the repo**
    ```bash
-   git clone https://github.com/nibsbin/tonguetoquill-usaf-memo.git
-   cd tonguetoquill-usaf-memo
+   git clone https://github.com/tonguetoquill/typst-usaf-memo.git
+   cd typst-usaf-memo
    ```
 
 2. **Install Typst 0.15.1 or newer** — follow the [official instructions](https://github.com/typst/typst?tab=readme-ov-file#installation). The `dev_assets/` checks compile through the Python `typst` package instead, which tracks its own release line; `requirements.txt` floors it at the matching 0.15 series.

@@ -1,4 +1,4 @@
-#import "@preview/tonguetoquill-usaf-memo:5.0.0": backmatter, frontmatter, indorsement, mainmatter
+#import "@preview/tonguetoquill-usaf-memo:5.2.0": backmatter, frontmatter, indorsement, mainmatter
 
 #show: frontmatter.with(
   letterhead-title: "DEPARTMENT OF THE AIR FORCE",
@@ -26,9 +26,9 @@
 )
 
 #mainmatter[
-  Use approved organizational letterhead for all correspondence. This applies to all letterhead, both pre-printed and computer generated. Reference (a) describes placement of the official header lines; this template centers the first line 5/8 inch from the top in 12 point bold Times New Roman (or *NimbusRomNo9L*), with the second line 3 points below in 10.5 point.
+  Use approved organizational letterhead for all correspondence. This applies to all letterhead, both pre-printed and computer generated. Reference (a) describes placement of the official header lines; this template centers the first line 5/8 inch from the top in 12 point bold Times New Roman (or *TeX Gyre Termes*), with the second line 3 points below in 10.5 point.
 
-  - #strong[If you are on the Typst app, upload the #text(color.blue)[#link("https://github.com/nibsbin/tonguetoquill-usaf-memo/tree/main/fonts/NimbusRomanNo9L")[NimbusRomNo9L]] font files (or install Times New Roman) so letterhead and body text render correctly]
+  - #strong[If you are on the Typst app, upload the #text(color.blue)[#link("https://github.com/tonguetoquill/typst-usaf-memo/tree/main/fonts/TeXGyreTermes")[TeX Gyre Termes]] font files (or install Times New Roman) so letterhead and body text render correctly]
 
   Note that this template provides proper formatting for various elements via Typst functions. The recipient line uses proper grid formatting, the body uses automatic paragraph numbering, the signature block uses precise positioning, and so on. The template handles all AFH 33-337 formatting requirements automatically.
 

@@ -1,11 +1,11 @@
 [package]
 name = "tonguetoquill-usaf-memo"
-version = "5.0.0"
+version = "5.2.0"
 compiler = "0.15.1"
 entrypoint = "src/lib.typ"
-repository = "https://github.com/nibsbin/tonguetoquill-usaf-memo"
+repository = "https://github.com/tonguetoquill/typst-usaf-memo"
 authors = ["Nibs"]
-license = "Apache-2.0"
+license = "Apache-2.0 AND MIT-0"
 description = "Typeset memos that are fully compliant with AFH 33-337 'The Tongue and Quill'."
 keywords = [
     "USAF",

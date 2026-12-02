@@ -165,10 +165,7 @@
 #let render-subject-section(subject-text, inline-reference: none) = {
   blank-line()
   let content = if not blank-reference(inline-reference) {
-    // `subject-text` is a content field, so it is boxed for the same reason the
-    // inline reference is: a markup block's edge newlines would otherwise read
-    // as a space, doubling the one before the parenthesis.
-    [#box(subject-text) (#box(inline-reference))]
+    [#subject-text (#inline-reference)]
   } else {
     [#subject-text]
   }
@@ -186,8 +183,10 @@
     blank-line()
     grid(
       columns: (auto, auto, 1fr),
-      // Spread the entries as enum items lettered "(a) (b) (c)" per AFH 33-337.
-      "References:", "  ", enum(..references, numbering: "(a) ", body-indent: 0pt),
+      // AFH 33-337 lays each entry and its wrapped lines on one left edge, the
+      // "(" of its own letter, so the letter is text rather than an enum marker.
+      "References:", "  ",
+      references.enumerate().map(((i, entry)) => [#numbering("(a)", i + 1) #entry]).join(linebreak()),
     )
   }
 }
@@ -197,7 +196,10 @@
 // spaces to the right of page center"
 // AFH 33-337 "Do not place the signature element on a continuation page by itself"
 // AFH 33-337 long-name example: "Signature block adjusted to the left" when a
-// long name would otherwise exceed the right margin.
+// long name would otherwise exceed the right margin. Only the name line moves
+// the block; any other line that runs long wraps, its overflow beginning "under
+// the third character of the line above". The handbook gives no measurement,
+// so the indent is the width of the line's own first two characters.
 //
 // A closing line may open the section above the block, and AFH 33-337 gives it
 // one geometry across the two documents that have one: on the second line below
@@ -214,6 +216,17 @@
 /// - value (str | content | none): The authority line as authored
 /// -> content | none
 #let format-authority-line(value) = if falsey(value) { none } else { upper(value) }
+
+// A signature line arrives as `str` or as content; the indent measures its text.
+#let plain-text(it) = {
+  if type(it) == str { return it }
+  if type(it) != content { return "" }
+  if it.has("text") { return plain-text(it.text) }
+  if it.has("children") { return it.children.map(plain-text).join(default: "") }
+  if it.has("body") { return plain-text(it.body) }
+  if it.has("child") { return plain-text(it.child) }
+  ""
+}
 
 #let render-signature-block(
   signature-lines,
@@ -234,11 +247,11 @@
   // anchor. pad() is relative to the text area, hence (4.5in - margin).
   let default-pad = 4.5in - spacing.margin
   context {
-    // Measure each line at its rendered settings to detect long-name overflow.
-    // The closing line shares the anchor, so it joins the measurement: the
-    // wider of the two decides the shift and they stay aligned.
+    // Measure the name line at its rendered settings to detect long-name
+    // overflow. The closing line shares the anchor, so it joins the
+    // measurement: the wider of the two decides the shift and they stay aligned.
     let body-width = page.width - 2 * spacing.margin
-    let anchored-lines = signature-lines
+    let anchored-lines = signature-lines.slice(0, calc.min(1, signature-lines.len()))
     if closing-line != none { anchored-lines.push(closing-line) }
     let widest = 0pt
     for line in anchored-lines {
@@ -305,9 +318,9 @@
         #pad(left: left-pad)[
           #text(hyphenate: false)[
             #for line in signature-lines {
-              // AFH 33-337: "indent the next line to begin under the third character
-              // of the line above" — 2-character indent ≈ 1em in Times New Roman 12pt
-              par(hanging-indent: .5em, line)
+              let clusters = plain-text(line).clusters()
+              let lead = clusters.slice(0, calc.min(2, clusters.len())).join()
+              par(hanging-indent: measure(lead).width, line)
             }
             // The page the backmatter compares its own against. Must stay
             // inside the unbreakable block: a marker outside one travels with
@@ -321,6 +334,86 @@
     // The reservation counted toward breaking height only; the backmatter
     // emits its own lead-in below.
     v(stride * -reserved-lines)
+  }
+}
+
+// AFH 33-337 "Signature Block": with two signers, the senior's block stands at
+// the usual anchor and the junior's at the left margin, both on the same line.
+// More signers stack in further rows of two, junior to senior from the top, so
+// with an odd count the last and most senior signer stands alone at the anchor.
+// A row holds its blocks' name lines level: when either signer has a closing
+// line, both columns take that line, and the one without it leaves it blank.
+
+// One column of a row. `signer` is (lines, closing-line, signing-field).
+#let render-signer-column(signer, width, stride, signature-blank-lines, closing-row) = {
+  let lines = ensure-array(signer.at("lines", default: ()))
+  let closing-line = signer.at("closing-line", default: none)
+  let signing-field = signer.at("signing-field", default: none)
+  let gap = stride * signature-blank-lines
+  block(width: width, breakable: false, above: 0pt, below: 0pt)[
+    #if closing-row {
+      v(stride)
+      if closing-line != none { text(hyphenate: false, closing-line) } else { box(height: measure[0].height) }
+    }
+    #if signing-field != none {
+      let widget-height = {
+        let h = measure(signing-field).height
+        if h > 0pt { h } else { 50pt }
+      }
+      let drop = gap - widget-height - 3pt
+      place(
+        dy: if drop > 0pt { drop } else { 0pt },
+        box(width: width, height: widget-height, signing-field),
+      )
+    }
+    #v(gap)
+    #text(hyphenate: false)[
+      #for line in lines {
+        let clusters = plain-text(line).clusters()
+        let lead = clusters.slice(0, calc.min(2, clusters.len())).join()
+        par(hanging-indent: measure(lead).width, line)
+      }
+    ]
+  ]
+}
+
+#let render-signer-rows(
+  signers,
+  signature-blank-lines: 4,
+  // As `render-signature-block`'s, held below the last row only.
+  reserved-lines: 0,
+) = {
+  let signers = ensure-array(signers).map(signer => {
+    let closing-line = signer.at("closing-line", default: none)
+    signer + (closing-line: if falsey(closing-line) { none } else { closing-line })
+  })
+  let rows = range(0, signers.len(), step: 2).map(i => signers.slice(i, calc.min(i + 2, signers.len())))
+  context {
+    let stride = line-stride()
+    let body-width = page.width - 2 * spacing.margin
+    let senior-pad = 4.5in - spacing.margin
+    // A quarter inch keeps the junior's widget and lines clear of the senior's.
+    let junior-width = senior-pad - 0.25in
+    let senior-width = body-width - senior-pad
+    for (r, row) in rows.enumerate() {
+      let reserved = if r == rows.len() - 1 { reserved-lines } else { 0 }
+      let (junior, senior) = if row.len() == 2 { (row.at(0), row.at(1)) } else { (none, row.at(0)) }
+      let closing-row = row.any(signer => signer.closing-line != none)
+      // Sticky ties each row to the one below, so no row stands alone on a page.
+      block(breakable: false, sticky: r < rows.len() - 1)[
+        #grid(
+          columns: (senior-pad, senior-width),
+          if junior != none {
+            render-signer-column(junior, junior-width, stride, signature-blank-lines, closing-row)
+          } else { [] },
+          render-signer-column(senior, senior-width, stride, signature-blank-lines, closing-row),
+        )
+        // Inside the unbreakable row, so it stays with the signatures.
+        #metadata(none)<usaf-memo-flow-anchor>
+        #v(stride * reserved)
+      ]
+      v(stride * -reserved)
+    }
   }
 }
 
@@ -393,12 +486,23 @@
 /// - it (content): The table element to style and render
 /// -> content
 #let render-memo-table(it) = {
-  show table.cell.where(y: 0): set text(weight: "bold")
-  set table(
-    stroke: 0.5pt + black,
-    inset: (x: 0.5em, y: 0.4em),
-  )
+  // A headless table's first row is a body row, which Typst also numbers 0.
+  show table: t => if t.children.any(c => c.func() == table.header) {
+    show table.cell.where(y: 0): set text(weight: "bold")
+    t
+  } else { t }
+  set table(stroke: 1pt + black, inset: 5pt)
   it
+}
+
+// Attachments pass continuation-label ("… (listed on next page):" per AFH 33-337).
+// cc: and DISTRIBUTION: use a neutral default — "listed" applies to attachment lists only.
+#let backmatter-continuation-text(section-label, continuation-label) = {
+  if continuation-label != none {
+    text()[#continuation-label]
+  } else {
+    text()[#(section-label + " (continued on next page)")]
+  }
 }
 
 #let render-backmatter-section(
@@ -406,6 +510,8 @@
   section-label,
   numbering-style: none,
   continuation-label: none,
+  // False when the caller has already printed the note and broken the page.
+  observe-break: true,
   // Lines of breaking height reserved below this section for the lead-in and
   // continuation note of the section that follows it. Reclaimed immediately
   // after, so it moves where a break may fall and nothing else.
@@ -423,13 +529,7 @@
     }
   }
 
-  // Attachments pass continuation-label ("… (listed on next page):" per AFH 33-337).
-  // cc: and DISTRIBUTION: use a neutral default — "listed" applies to attachment lists only.
-  let continuation-text = if continuation-label != none {
-    text()[#continuation-label]
-  } else {
-    text()[#(section-label + " (continued on next page)")]
-  }
+  let continuation-text = backmatter-continuation-text(section-label, continuation-label)
 
   context {
     // `breakable: false` lets Typst's own breaker move the section to the next
@@ -448,7 +548,7 @@
     // decision can never move its own input.
     let above = query(selector(<usaf-memo-flow-anchor>).before(here()))
     let below = query(selector(<usaf-memo-flow-anchor>).after(here()))
-    if above.len() > 0 and below.len() > 0 {
+    if observe-break and above.len() > 0 and below.len() > 0 {
       if below.first().location().page() > above.last().location().page() {
         continuation-text
       }
@@ -489,16 +589,6 @@
   distribution: none,
   leading-pagebreak: false,
 ) = {
-  let has-backmatter = (
-    (attachments != none and attachments.len() > 0)
-      or (cc != none and cc.len() > 0)
-      or (distribution != none and distribution.len() > 0)
-  )
-
-  if leading-pagebreak and has-backmatter {
-    pagebreak(weak: true)
-  }
-
   // Collected first because a section's reservation depends on whether another
   // follows it: with nothing below, no note can be owed.
   let sections = ()
@@ -529,6 +619,14 @@
 
   for (index, section) in sections.enumerate() {
     calculate-backmatter-spacing(index == 0)
+    // A forced break prints what the breaker prints when the first section does
+    // not fit: the note on the third line below the signature, the section at
+    // the top of the next page.
+    let forced-break = leading-pagebreak and index == 0
+    if forced-break {
+      backmatter-continuation-text(section.label, section.continuation-label)
+      pagebreak(weak: true)
+    }
     // The next section's one blank line of lead-in, plus one for its note. The
     // signature block reserves 3: the first section's lead-in is two lines.
     let reserved-lines = if index + 1 < sections.len() { 2 } else { 0 }
@@ -538,6 +636,7 @@
       numbering-style: section.numbering-style,
       continuation-label: section.continuation-label,
       reserved-lines: reserved-lines,
+      observe-break: not forced-break,
     )
   }
 }
