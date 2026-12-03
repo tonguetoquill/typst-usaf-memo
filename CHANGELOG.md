@@ -25,6 +25,8 @@ own intermediate version and was never released here.
 - **The default serif is TeX Gyre Termes**, replacing NimbusRomNo9L for the letterhead and body. Both are metric-compatible with Times New Roman. `fonts/TeXGyreTermes/` replaces `fonts/NimbusRomanNo9L/`, and `fonts/SpectralSC/` gains the bold face, so `*bold*` in a footer tag line prints bold.
 - **Licensing:** the starter files in `template/` are now MIT-0 (`LICENSE-MIT-0`), so a memorandum written from them carries no license obligations. Everything else stays Apache-2.0, and the manifest reads `Apache-2.0 AND MIT-0`.
 - **`repository` points to `tonguetoquill/typst-usaf-memo`**, and so do the README's and templates' font links.
+- **Requires Typst 0.15.0 or newer**, down from 0.15.1. Nothing needed 0.15.1, and Typst Universe's package checks run 0.15.0. All four templates render pixel-identical under 0.15.0 and 0.15.1.
+- **The README badges carry descriptive alt text.**
 
 ---
 
