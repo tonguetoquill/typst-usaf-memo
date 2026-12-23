@@ -1,6 +1,6 @@
 [package]
 name = "tonguetoquill-usaf-memo"
-version = "5.2.0"
+version = "5.3.2"
 compiler = "0.15.0"
 entrypoint = "src/lib.typ"
 repository = "https://github.com/tonguetoquill/typst-usaf-memo"

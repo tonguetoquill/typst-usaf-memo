@@ -14,6 +14,9 @@
   letterhead-seal-subtitle: none,
   letterhead-emblem: none, // optional image placed opposite the seal (right side)
   letterhead-emblem-height: 1in, // emblem fit-box height; reduce for shorter emblems
+  // The page's top margin, where this is placed from: the geometry below is
+  // measured from the page's top edge.
+  top-margin: spacing.margin,
 ) = {
   font = ensure-array(font)
   // `upper` takes content as readily as `str`, so the letterhead's uppercasing
@@ -28,8 +31,8 @@
   let corner-overhang = 0.5in
   let corner-width = 2in
   let band-height = 1in // seal height; also the emblem's reference band
-  let band-top = -band-height / 2 // puts the band center at dy 0
-  let band-center = band-top + band-height / 2
+  let band-center = 1in - top-margin // the band's axis, 1in below the page's top edge
+  let band-top = band-center - band-height / 2
 
   // The centered title/caption is placed content (not width-constrained), so a
   // long caption would otherwise render on one line and run underneath the seal.
@@ -41,7 +44,7 @@
   let caption-gutter = 0.25in
   let caption-clear = (band-height - corner-overhang) + caption-gutter
   place(
-    dy: 0.625in - spacing.margin,
+    dy: 0.625in - top-margin,
     box(
       width: 100%,
       fill: none,
