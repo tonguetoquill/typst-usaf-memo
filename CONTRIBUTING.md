@@ -43,6 +43,7 @@ Thank you for your interest in contributing! This project is a [Typst](https://t
    python3 dev_assets/test_spacing_regression.py    # blank-line spacing is uniform
    python3 dev_assets/test_closing_sections.py      # closing sections survive `#show: mainmatter`
    python3 dev_assets/test_continuation_note.py     # a section leaving a page says so on that page
+   python3 dev_assets/test_body_blocks.py           # equations and code blocks print unnumbered
    ```
 5. **Visually inspect** the generated PDFs against AFH 33-337 formatting standards.
 
@@ -52,6 +53,10 @@ Thank you for your interest in contributing! This project is a [Typst](https://t
 2. Keep PRs focused — one logical change per PR.
 3. Update `CHANGELOG.md` with a brief description of your change under an `[Unreleased]` heading.
 4. Make sure `./build.sh` completes without errors before submitting.
+
+## The Copy in airmark-quiver
+
+This repository is where the package is edited. [`airmark-quiver`](https://github.com/tonguetoquill/airmark-quiver)'s `usaf_memo` quill carries a copy of one commit, and its CI fails when the newest copy is edited there. A change to the package lands here first, under a new version in `typst.toml`, and `scripts/mirror.mjs` in that repository copies it over.
 
 ## Configuration Architecture
 

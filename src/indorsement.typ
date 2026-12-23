@@ -33,6 +33,11 @@
   // it Concurs / Nonconcurs. The caller owns this because only it can see
   // whether further indorsements follow.
   approval-authority: false,
+  // Attachments the endorser adds, listed below the signature block as the
+  // memorandum lists its own, and offices given a courtesy copy of this
+  // indorsement.
+  attachments: none,
+  cc: none,
   content,
 ) = [#{
   assert(
@@ -134,7 +139,7 @@
         // here().position().y is the resolved flow position of this header. On a
         // continuation page the first content sits at the top margin; allow one
         // line stride of tolerance for baseline/rounding.
-        let pushed-to-new-page = here().position().y <= spacing.margin + stride
+        let pushed-to-new-page = here().position().y <= page-top() + stride
         if pushed-to-new-page {
           separate-page-body
         } else {
@@ -164,11 +169,18 @@
     }
   }
 
+  let has-backmatter = (
+    (attachments != none and attachments.len() > 0) or (cc != none and cc.len() > 0)
+  )
   render-signature-block(
     signature-block,
+    // Two lead-in lines plus the continuation note's own line, as `backmatter`
+    // reserves.
+    reserved-lines: if has-backmatter { 3 } else { 0 },
     closing-line: format-authority-line(authority-line),
     signature-blank-lines: signature-blank-lines,
     signing-field: signing-field,
   )
+  render-backmatter-sections(attachments: attachments, cc: cc)
   // Labelled so `mainmatter` can split the closing off the body; `split-closing`.
 }<usaf-memo-closing>]

@@ -4,6 +4,25 @@ All notable changes to `tonguetoquill-usaf-memo` are documented here.
 
 ---
 
+## [5.3.2] — 2026-12-23
+
+`src/` takes in 5.3.0 and 5.3.1, which were released only inside [`tonguetoquill/airmark-quiver`](https://github.com/tonguetoquill/airmark-quiver)'s `usaf_memo` quill, and adds the equation and code block fix. This repository is the package's source: the quiver carries a copy of a commit here.
+
+### Added
+
+- **`attachments` and `cc` on `indorsement`.** Attachments the endorser adds and offices given a courtesy copy print below that indorsement's signature block, as the memorandum's own do.
+
+### Changed
+
+- **Paragraphs number as AFH 33-337 does to the eighth level.** The sixth level is an underlined letter, where it was an underlined number, and the seventh and eighth are `[1]` and `[a]`. Deeper nesting repeats `[a]`.
+- **A continuation page's text starts four lines below its page number**, where it started at the one-inch margin. A continuation page holds a line or two less, so a long memorandum can break its pages earlier.
+
+### Fixed
+
+- **A display equation or code block takes no paragraph number.** Each printed below a number or letter of its own, which moved the numbers of the paragraphs after it. It now prints unnumbered between them, and hangs under its subparagraph's text inside one. One inside a paragraph's text stays part of that paragraph.
+
+---
+
 ## [5.2.0] — 2026-12-02
 
 Synchronises the package with the `usaf_memo@0.4.0` quill in

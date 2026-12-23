@@ -9,7 +9,8 @@
 /// - level (int): Paragraph nesting level (0-based)
 /// -> str | function
 #let get-paragraph-numbering-format(level) = {
-  paragraph-config.numbering-formats.at(level, default: "i.")
+  let formats = paragraph-config.numbering-formats
+  formats.at(calc.min(level, formats.len() - 1))
 }
 
 /// The number of the paragraph last emitted at a level. `level-counts` holds
@@ -55,9 +56,11 @@
   daf-paragraph.nested-first-level-indent + (level - 1) * daf-paragraph.nested-step
 }
 
-#let reset-levels-from(level-counts, start, max-levels) = {
-  for child in range(start, max-levels) {
-    level-counts.insert(str(child), 1)
+// A level with no entry counts from 1, so restarting every level from `start`
+// down is dropping their entries, however deep the body nests.
+#let reset-levels-from(level-counts, start) = {
+  for key in level-counts.keys() {
+    if int(key) >= start { let _ = level-counts.remove(key) }
   }
   level-counts
 }
@@ -82,27 +85,22 @@
 }
 
 // Word's multilevel numbering for the body: each level's label as
-// `get-paragraph-numbering-format` prints it, and the indent its first
-// paragraph takes. A DAF top-level paragraph counts, restarting its
-// subparagraphs, but prints no number.
-#let word-levels = (
-  (format: "decimal", suffix: ".  "),
-  (format: "lower-letter", suffix: ".  "),
-  (format: "decimal", prefix: "(", suffix: ")  "),
-  (format: "lower-letter", prefix: "(", suffix: ")  "),
-  (format: "decimal", suffix: "  ", underline: true),
-  (format: "decimal", suffix: "  ", underline: true),
-  (format: "lower-roman", suffix: ".  "),
-  (format: "lower-roman", suffix: ".  "),
-  (format: "lower-roman", suffix: ".  "),
-)
+// `get-paragraph-numbering-format` prints it, with the two spaces that
+// follow it, and the indent its first paragraph takes. A DAF top-level
+// paragraph counts, restarting its subparagraphs, but prints no number. Word
+// numbers nine levels, so the ninth repeats the eighth as the PDF does.
+#let word-levels = range(9).map(i => {
+  let levels = paragraph-config.levels
+  let level = levels.at(calc.min(i, levels.len() - 1))
+  level + (suffix: level.at("suffix", default: "") + "  ")
+})
 
 /// The `list` hint's levels for a body. Reads layout.
 ///
 /// - memo-style (str): "usaf" or "daf"
 /// -> array
 #let paragraph-levels(memo-style) = {
-  let counts = reset-levels-from((:), 0, word-levels.len())
+  let counts = (:)
   word-levels.enumerate().map(((level, spec)) => if memo-style == "daf" {
     let indent = if level == 0 { daf-paragraph.top-first-line-indent } else { calculate-daf-indent(level) }
     spec + (indent: indent) + if level == 0 { (visible: false) } else { (:) }
@@ -167,9 +165,10 @@
 // in reading order. An item is `(content, nest-level, kind)`:
 //
 //   content    — the paragraph's inline content, the heading's or block
-//                quote's body, or the table element
+//                quote's body, or the table, equation, or code block element
 //   nest-level — list nesting depth, 0 at the top level
-//   kind       — "par", "continuation", "heading", "table", or "quote"
+//   kind       — "par", "continuation", "heading", "table", "quote", or
+//                "block": a display equation or a code block
 //
 // Read off the content tree rather than collected by show rules during a
 // layout pass: state and counters set in one layout pass are read in the next,
@@ -184,7 +183,9 @@
 // verbatim, taking no number, letter, or bullet: it is where an author says a
 // roster of names, a quoted passage, or an address is neither paragraph nor
 // subparagraph. A `qm-table` wrapper's `align` places its table from outside
-// it, so it is taken with the table. A `styled` wrapper — a `set` or `show`
+// it, so it is taken with the table. A display equation or code block standing alone
+// between paragraph breaks is an item of its own; one inside a paragraph's text
+// stays in that paragraph. A `styled` wrapper — a `set` or `show`
 // rule inside the body — is walked through, and its styles are reapplied to
 // each item inside it.
 #let body-items(body, nest-level: 0) = {
@@ -211,12 +212,16 @@
     while run.len() > 0 and run.first().func() == [ ].func() { run = run.slice(1) }
     while run.len() > 0 and run.last().func() == [ ].func() { run = run.slice(0, -1) }
     if run.len() > 0 {
-      items.push((
-        content: run.join(),
-        nest-level: nest-level,
-        kind: if nest-level > 0 and not first { "continuation" } else { "par" },
-      ))
-      first = false
+      let is-display(c) = c.func() in (math.equation, raw) and c.block
+      let kind = if run.all(c => is-display(c) or c.func() == [ ].func()) {
+        "block"
+      } else if nest-level > 0 and not first {
+        "continuation"
+      } else {
+        "par"
+      }
+      items.push((content: run.join(), nest-level: nest-level, kind: kind))
+      if kind != "block" { first = false }
       run = ()
     }
     if f == heading {
@@ -270,12 +275,8 @@
 
       // Numbers are tracked in a dictionary keyed by level index (as a string)
       // rather than in counters, whose updates do not propagate out of the
-      // nested contexts this loop runs in.
-      let max-levels = paragraph-config.numbering-formats.len()
+      // nested contexts this loop runs in. A level with no entry is at 1.
       let level-counts = (:)
-      for lvl in range(max-levels) {
-        level-counts.insert(str(lvl), 1)
-      }
 
       let i = 0
       let daf-top = 0
@@ -290,12 +291,13 @@
         // at top level, the next paragraph. The first block of the *next* item,
         // a table (a block, with no line for a heading to run into), a block
         // quote (verbatim: a heading prepended to it would be ink the author did
-        // not put inside the quote), and another heading all fail the test, and
+        // not put inside the quote), a display equation or code block, and
+        // another heading all fail the test, and
         // each would otherwise carry the heading's text somewhere it was not
         // authored. Those emit the heading on its own line.
         if heading-buffer != none {
           let runs-in = (
-            kind not in ("heading", "quote", "table")
+            kind not in ("heading", "quote", "table", "block")
               and item.nest-level == heading-level
               and (heading-level == 0 or kind == "continuation")
           )
@@ -361,6 +363,12 @@
             }
             let offset = paragraph-text-offset(nest-level, level-counts, indent-fn)
             if offset == 0pt { quoted } else { pad(left: offset, quoted) }
+          } else if kind == "block" {
+            // Unnumbered, and hung under its paragraph's text as a table is. An
+            // equation centers in the width left beside the offset.
+            let placed = block(width: 100%, item-content)
+            let offset = paragraph-text-offset(nest-level, level-counts, indent-fn)
+            if offset == 0pt { placed } else { pad(left: offset, placed) }
           } else if kind == "continuation" {
             // Continuation block within a multi-block list item:
             // indent to align with preceding numbered paragraph's text, no new number.
@@ -373,19 +381,19 @@
             if nest-level > 0 {
               let par = format-par(item-content, nest-level, level-counts, indent-fn, hints: hints)
               level-counts.insert(str(nest-level), level-counts.at(str(nest-level), default: 1) + 1)
-              level-counts = reset-levels-from(level-counts, nest-level + 1, max-levels)
+              level-counts = reset-levels-from(level-counts, nest-level + 1)
               par
             } else {
               // DAF top-level paragraphs are unnumbered and first-line indented.
               // Reset nested counters so each new top-level paragraph restarts children.
-              level-counts = reset-levels-from(level-counts, 0, max-levels)
+              level-counts = reset-levels-from(level-counts, 0)
               daf-top += 1
               [#h(daf-paragraph.top-first-line-indent)#word-label(hints, [], 0)#item-content]
             }
           } else if par-count > 1 {
             let par = format-par(item-content, nest-level, level-counts, indent-fn, hints: hints)
-            level-counts.insert(str(nest-level), level-counts.at(str(nest-level)) + 1)
-            level-counts = reset-levels-from(level-counts, nest-level + 1, max-levels)
+            level-counts.insert(str(nest-level), level-counts.at(str(nest-level), default: 1) + 1)
+            level-counts = reset-levels-from(level-counts, nest-level + 1)
             par
           } else {
             // AFH 33-337 §2: "A single paragraph is not numbered"
@@ -423,7 +431,7 @@
           // relocates — and from the top of its new page the same test agrees, so
           // the wrong answer is a fixed point that later passes never revisit.
           let available-width = page.width - spacing.margin * 2
-          let relocation-budget = (page.height - spacing.margin * 2) / 3
+          let relocation-budget = (page.height - page-top() - spacing.margin) / 3
           let element-height = measure(final-par, width: available-width).height
           if element-height <= relocation-budget {
             block(sticky: true)[#final-par]

@@ -105,154 +105,165 @@
   show raw: set text(font: DEFAULT_MONO_FONTS)
   show link: it => underline(text(fill: LINK_COLOR, it))
 
-  set page(
-    paper: "us-letter",
-    // AFH 33-337 §4: "Use 1-inch margins on the left, right and bottom"
-    margin: (
-      left: spacing.margin,
-      right: spacing.margin,
-      top: spacing.margin,
-      bottom: spacing.margin,
-    ),
-    header: {
-      // AFH 33-337 "Page numbering" §12: "The first page of a memorandum is never numbered.
-      // Number the succeeding pages starting with page 2. Place page numbers 0.5-inch from
-      // the top of the page, flush with the right margin."
-      context if counter(page).get().first() > 1 {
-        place(
-          dy: +.5in,
-          block(
-            width: 100%,
-            align(right, text(12pt)[#pdf.artifact(kind: "page-number", counter(page).display())]),
-          ),
-        )
-      }
-
-      if classification-marking != none {
-        place(
-          top + center,
-          dy: 0.375in,
-          text(12pt, font: DEFAULT_BODY_FONTS, fill: classification-color)[#strong(classification-marking)],
-        )
-      }
-    },
-    footer: {
-      if classification-marking != none {
-        place(
-          bottom + center,
-          dy: -.375in,
-          text(12pt, font: DEFAULT_BODY_FONTS, fill: classification-color)[#strong(classification-marking)],
-        )
-      }
-
-      // Page 1's tag line rides the indicator block's float when there is one.
-      if tag-line != none {
-        context if cui-indicator == none or here().page() > 1 {
-          place(bottom + center, dy: -0.625in, tag-line)
-        }
-      }
-    },
-  )
-
-  // DoDM 5200.48 §3: CUI designation indicator block — page 1 only, bottom-right
-  // corner, dropped into the 0.5in page-edge band. Emitted as a bottom float so
-  // it (1) reserves flow space, raising page 1's effective bottom margin so body
-  // text never overlaps it, and (2) stays pinned to page 1 — as the first flow
-  // content it can never be bumped to page 2. Page 1's tag line stands above the
-  // block in the same float, since both claim the band.
-  if cui-indicator != none {
-    context {
-      // The box shrink-wraps to its widest line; `set align(left)` keeps the
-      // text flush-left within it, overriding the `align(right)` the placement
-      // below imposes.
-      let indicator-box = box({
-        set text(font: DEFAULT_BODY_FONTS, size: 10pt)
-        set par(leading: 0.4em, spacing: 0pt)
-        set align(left)
-        cui-indicator
-      })
-      let block-height = measure(indicator-box).height
-      let tag-gap = 0.125in
-      let stack-height = if tag-line == none {
-        block-height
-      } else {
-        block-height + tag-gap + measure(tag-line, width: page.width - 2 * spacing.margin).height
-      }
-      // Reserve only the part of the stack inside the text area (`reserved`):
-      // float a box of that height, then `place` the stack inside it pushed down
-      // by `overhang` so the surplus overflows into the edge band. (A bare
-      // `box(height: reserved, indicator-box)` overflows *upward* into the body
-      // instead.) The inner `place`s add no size, so the box stays `reserved`
-      // tall and the block's bottom lands 0.5in from the page edge.
-      let overhang = spacing.margin - 0.5in
-      let reserved = stack-height - overhang
-      // The flow room the float takes from page 1, for `keep-tail-with-signature`.
-      [#metadata(reserved + spacing.line.to-absolute())<usaf-memo-page-one-reserve>]
-      place(
-        bottom,
-        float: true,
-        // Minimum gap to the body's last line; the actual gap is larger when the
-        // next paragraph can't fit above the block and breaks to the next page.
-        clearance: spacing.line,
-        box(width: 100%, height: reserved, {
-          // Slide the block's right edge into the page-edge band, 0.5in from
-          // the border.
-          place(bottom + right, dx: spacing.margin - 0.5in, dy: overhang, indicator-box)
-          if tag-line != none {
-            place(bottom + center, dy: overhang - block-height - tag-gap, tag-line)
-          }
-        }),
-      )
-    }
-  }
-
-  // Word names Office's Copperplate Gothic Bold for the letterhead face.
-  if hints != none { hints.font("Copperplate CC", alt: "Copperplate Gothic Bold") }
-  render-letterhead(
-    letterhead-title,
-    letterhead-caption,
-    letterhead-font,
-    letterhead-seal: letterhead-seal,
-    letterhead-seal-subtitle: letterhead-seal-subtitle,
-    letterhead-emblem: letterhead-emblem,
-    letterhead-emblem-height: letterhead-emblem-height,
-  )
-
-  // AFH 33-337 "Date": "Place the date 1 inch from the right edge, 1.75 inches from the top"
-  // Since we have a 1-inch top margin, we need (1.75in - margin) vertical space
-  v(1.75in - spacing.margin)
-
-  // Measure one line's stride once, under the typography just set, for the
-  // blank-line spacing the sections below and the body are laid out on.
+  // The text area's top edge is where a continuation page's text starts: the
+  // handbook's four lines below the page number, counted in lines of body
+  // text from the number's own line. AFH 33-337 §4 gives a margin for the left,
+  // right and bottom only. Page 1 places its letterhead and date from the
+  // page's top edge, so it prints the same wherever this edge falls. A page's
+  // margins are set before its content, so everything from here on sits in the
+  // context that measures the line.
   context {
     let one-line = measure(par(spacing: 0pt)[x]).height
-    LINE_STRIDE.update(measure(par(spacing: 0pt)[x#linebreak()x]).height - one-line)
+    let stride = measure(par(spacing: 0pt)[x#linebreak()x]).height - one-line
+    let top-margin = spacing.page-number + spacing.continuation-lines * stride
+
+    set page(
+      paper: "us-letter",
+      // AFH 33-337 §4: "Use 1-inch margins on the left, right and bottom"
+      margin: (
+        left: spacing.margin,
+        right: spacing.margin,
+        top: top-margin,
+        bottom: spacing.margin,
+      ),
+      header: {
+        // AFH 33-337 "Page numbering" §12: "The first page of a memorandum is never numbered.
+        // Number the succeeding pages starting with page 2. Place page numbers 0.5-inch from
+        // the top of the page, flush with the right margin."
+        context if counter(page).get().first() > 1 {
+          place(
+            dy: spacing.page-number,
+            block(
+              width: 100%,
+              align(right, text(12pt)[#pdf.artifact(kind: "page-number", counter(page).display())]),
+            ),
+          )
+        }
+
+        if classification-marking != none {
+          place(
+            top + center,
+            dy: 0.375in,
+            text(12pt, font: DEFAULT_BODY_FONTS, fill: classification-color)[#strong(classification-marking)],
+          )
+        }
+      },
+      footer: {
+        if classification-marking != none {
+          place(
+            bottom + center,
+            dy: -.375in,
+            text(12pt, font: DEFAULT_BODY_FONTS, fill: classification-color)[#strong(classification-marking)],
+          )
+        }
+
+        // Page 1's tag line rides the indicator block's float when there is one.
+        if tag-line != none {
+          context if cui-indicator == none or here().page() > 1 {
+            place(bottom + center, dy: -0.625in, tag-line)
+          }
+        }
+      },
+    )
+
+    // DoDM 5200.48 §3: CUI designation indicator block — page 1 only, bottom-right
+    // corner, dropped into the 0.5in page-edge band. Emitted as a bottom float so
+    // it (1) reserves flow space, raising page 1's effective bottom margin so body
+    // text never overlaps it, and (2) stays pinned to page 1 — as the first flow
+    // content it can never be bumped to page 2. Page 1's tag line stands above the
+    // block in the same float, since both claim the band.
+    if cui-indicator != none {
+      context {
+        // The box shrink-wraps to its widest line; `set align(left)` keeps the
+        // text flush-left within it, overriding the `align(right)` the placement
+        // below imposes.
+        let indicator-box = box({
+          set text(font: DEFAULT_BODY_FONTS, size: 10pt)
+          set par(leading: 0.4em, spacing: 0pt)
+          set align(left)
+          cui-indicator
+        })
+        let block-height = measure(indicator-box).height
+        let tag-gap = 0.125in
+        let stack-height = if tag-line == none {
+          block-height
+        } else {
+          block-height + tag-gap + measure(tag-line, width: page.width - 2 * spacing.margin).height
+        }
+        // Reserve only the part of the stack inside the text area (`reserved`):
+        // float a box of that height, then `place` the stack inside it pushed down
+        // by `overhang` so the surplus overflows into the edge band. (A bare
+        // `box(height: reserved, indicator-box)` overflows *upward* into the body
+        // instead.) The inner `place`s add no size, so the box stays `reserved`
+        // tall and the block's bottom lands 0.5in from the page edge.
+        let overhang = spacing.margin - 0.5in
+        let reserved = stack-height - overhang
+        // The flow room the float takes from page 1, for `keep-tail-with-signature`.
+        [#metadata(reserved + spacing.line.to-absolute())<usaf-memo-page-one-reserve>]
+        place(
+          bottom,
+          float: true,
+          // Minimum gap to the body's last line; the actual gap is larger when the
+          // next paragraph can't fit above the block and breaks to the next page.
+          clearance: spacing.line,
+          box(width: 100%, height: reserved, {
+            // Slide the block's right edge into the page-edge band, 0.5in from
+            // the border.
+            place(bottom + right, dx: spacing.margin - 0.5in, dy: overhang, indicator-box)
+            if tag-line != none {
+              place(bottom + center, dy: overhang - block-height - tag-gap, tag-line)
+            }
+          }),
+        )
+      }
+    }
+
+    // Word names Office's Copperplate Gothic Bold for the letterhead face.
+    if hints != none { hints.font("Copperplate CC", alt: "Copperplate Gothic Bold") }
+    render-letterhead(
+      letterhead-title,
+      letterhead-caption,
+      letterhead-font,
+      letterhead-seal: letterhead-seal,
+      letterhead-seal-subtitle: letterhead-seal-subtitle,
+      letterhead-emblem: letterhead-emblem,
+      letterhead-emblem-height: letterhead-emblem-height,
+      top-margin: top-margin,
+    )
+
+    // AFH 33-337 "Date": "Place the date 1 inch from the right edge, 1.75 inches from the top"
+    // The text area starts at the top margin, which takes the rest.
+    v(1.75in - top-margin)
+
+    // One line's stride, measured once under the typography just set, for the
+    // blank-line spacing the sections below and the body are laid out on.
+    LINE_STRIDE.update(stride)
+
+    [#metadata((
+      subject: subject,
+      original-date: if date == none and date-field != none { none } else { actual-date },
+      original-from: first-or-value(memo-from),
+      body-font: body-font,
+      font-size: font-size,
+      memo-style: memo-style,
+      hints: hints,
+    )) <usaf-memo-config>]
+
+    render-date-section(actual-date, memo-style: memo-style)
+    render-for-section(memo-for, memo-for-cols)
+    if not falsey(memo-from) { render-from-section(memo-from) }
+    // Blank entries are dropped first so a stub `- ` left under `references:`
+    // cannot pass as the lone reference and render an empty `()` after the subject.
+    let refs = compact-references(references)
+    let single-ref = if refs.len() == 1 { refs.at(0) } else { none }
+    render-subject-section(subject, inline-reference: single-ref)
+    render-references-section(refs)
+
+    // AFH 33-337: "Begin text on second line below subject/references".
+    // Emitted here (not inside body.typ) so the v() lands at the same lexical
+    // level as the preceding header sections and combines correctly with their
+    // block spacing.
+    blank-line()
+    it
   }
-
-  [#metadata((
-    subject: subject,
-    original-date: if date == none and date-field != none { none } else { actual-date },
-    original-from: first-or-value(memo-from),
-    body-font: body-font,
-    font-size: font-size,
-    memo-style: memo-style,
-    hints: hints,
-  )) <usaf-memo-config>]
-
-  render-date-section(actual-date, memo-style: memo-style)
-  render-for-section(memo-for, memo-for-cols)
-  if not falsey(memo-from) { render-from-section(memo-from) }
-  // Blank entries are dropped first so a stub `- ` left under `references:`
-  // cannot pass as the lone reference and render an empty `()` after the subject.
-  let refs = compact-references(references)
-  let single-ref = if refs.len() == 1 { refs.at(0) } else { none }
-  render-subject-section(subject, inline-reference: single-ref)
-  render-references-section(refs)
-
-  // AFH 33-337: "Begin text on second line below subject/references".
-  // Emitted here (not inside body.typ) so the v() lands at the same lexical
-  // level as the preceding header sections and combines correctly with their
-  // block spacing.
-  blank-line()
-  it
 }

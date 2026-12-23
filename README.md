@@ -56,7 +56,7 @@ You can either clone the repository to pull all fonts or download just the files
 
 2. Initialize template from Typst Universe:
 ```bash
-typst init @preview/tonguetoquill-usaf-memo:5.2.0 my-memo
+typst init @preview/tonguetoquill-usaf-memo:5.3.2 my-memo
 cd my-memo
 ```
 
@@ -95,7 +95,7 @@ cd typst-usaf-memo
 Import the core functions for creating memorandums:
 
 ```typst
-#import "@preview/tonguetoquill-usaf-memo:5.2.0": frontmatter, mainmatter, backmatter, indorsement
+#import "@preview/tonguetoquill-usaf-memo:5.3.2": frontmatter, mainmatter, backmatter, indorsement
 ```
 
 **Minimal Example:**
@@ -146,6 +146,8 @@ Base paragraph numbered as 1., 2., etc.
 This returns to base paragraph numbering as 2.
 ```
 
+Deeper levels print an underlined 1, an underlined a, [1] and [a], and nesting past the eighth level repeats [a].
+
 ### Sentence spacing
 
 The project includes GitHub Copilot prompts in `.github/prompts/` to help with sentence spacing formatting:
@@ -192,6 +194,10 @@ AFH 33-337 numbers paragraphs and letters subparagraphs, and a body sometimes ha
 ```
 
 A quote inside a subparagraph hangs under that subparagraph's text; one at top level sits flush at the left margin. Typst's own block-quote framing (padding, attribution) is not applied.
+
+### Display equations and code blocks
+
+A display equation or a code block standing alone between paragraphs prints where it is written and takes no number, so the paragraphs around it count as if it were not there. Inside a subparagraph it hangs under that subparagraph's text.
 
 ### Classification markings
 

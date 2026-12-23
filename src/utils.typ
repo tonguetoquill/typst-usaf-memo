@@ -21,6 +21,16 @@
   stride
 }
 
+/// Where a page's text area starts, measured from the page's top edge: the top
+/// margin `frontmatter` sets. Reads style, so callers must already be in a
+/// `context`.
+///
+/// -> length
+#let page-top() = {
+  let margin = page.margin
+  if type(margin) == dictionary and "top" in margin { margin.top.length } else { spacing.margin }
+}
+
 /// Creates vertical spacing equivalent to multiple blank lines.
 ///
 /// Adds `count` wrapped-line strides on top of the natural inter-paragraph
